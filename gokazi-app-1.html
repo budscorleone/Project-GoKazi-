@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>GoKazi — Turn Your Phone Into Income</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0d0d0d;
+    --cream: #f5f0e8;
+    --lime: #c8f542;
+    --orange: #ff5c1a;
+    --blue: #1a3aff;
+    --muted: #7a7669;
+    --card: #ffffff;
+    --surface: #f0ebe0;
+    --border: #e2dbd0;
+    --green: #00c46a;
+    --red: #ff2d55;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #1a1610;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+  }
+
+  .phone-shell {
+    width: 390px;
+    height: 844px;
+    background: var(--cream);
+    border-radius: 48px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 40px 120px rgba(0,0,0,0.7), 0 0 0 1px rgba(255,255,255,0.08);
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* STATUS BAR */
+  .status-bar {
+    background: var(--ink);
+    padding: 14px 28px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .status-time { color: white; font-size: 15px; font-weight: 600; font-family: 'Syne', sans-serif; }
+  .status-icons { display: flex; gap: 6px; align-items: center; }
+  .status-icons span { color: white; font-size: 12px; }
+
+  /* SCREENS CONTAINER */
+  .screens { flex: 1; overflow: hidden; position: relative; }
+  .screen {
+    position: absolute; inset: 0;
+    overflow-y: auto; overflow-x: hidden;
+    background: var(--cream);
+    display: none;
+    flex-direction: column;
+    scrollbar-width: none;
+  }
+  .screen::-webkit-scrollbar { display: none; }
+  .screen.active { display: flex; }
+
+  /* BOTTOM NAV */
+  .bottom-nav {
+    background: var(--ink);
+    display: flex;
+    padding: 12px 8px 20px;
+    flex-shrink: 0;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+  .nav-item {
+    flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px;
+    cursor: pointer; padding: 6px 4px; border-radius: 16px; transition: all 0.2s;
+    position: relative;
+  }
+  .nav-item .nav-icon { font-size: 20px; line-height: 1; }
+  .nav-item .nav-label { font-size: 10px; color: #5a5550; font-weight: 500; transition: color 0.2s; }
+  .nav-item.active .nav-label { color: var(--lime); }
+  .nav-item.active .nav-icon { filter: drop-shadow(0 0 8px var(--lime)); }
+  .nav-badge {
+    position: absolute; top: 2px; right: 18px;
+    background: var(--orange); color: white; font-size: 9px; font-weight: 700;
+    width: 16px; height: 16px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  }
+
+  /* ========== HOME SCREEN ========== */
+  .home-header {
+    background: var(--ink);
+    padding: 20px 24px 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .home-header::before {
+    content: 'GoKazi';
+    position: absolute; bottom: -20px; right: -10px;
+    font-family: 'Syne', sans-serif; font-size: 80px; font-weight: 800;
+    color: rgba(255,255,255,0.04); letter-spacing: -4px;
+    pointer-events: none;
+  }
+  .header-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; }
+  .greeting { font-family: 'Syne', sans-serif; }
+  .greeting-sub { font-size: 13px; color: #7a7467; margin-bottom: 4px; }
+  .greeting-main { font-size: 22px; font-weight: 800; color: white; }
+  .greeting-main span { color: var(--lime); }
+  .header-avatar {
+    width: 42px; height: 42px; border-radius: 50%; background: var(--lime);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif; font-weight: 800; font-size: 16px; color: var(--ink);
+  }
+  .location-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 30px; padding: 8px 14px; color: white; font-size: 13px;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .location-chip:active { background: rgba(255,255,255,0.15); }
+
+  .today-strip {
+    margin: 0 24px; margin-top: -16px;
+    background: var(--lime);
+    border-radius: 20px; padding: 16px 18px;
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    position: relative; z-index: 2;
+  }
+  .today-strip-title {
+    grid-column: 1/-1;
+    font-family: 'Syne', sans-serif; font-size: 11px; font-weight: 700;
+    color: rgba(0,0,0,0.5); letter-spacing: 1.5px; text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+  .today-stat { display: flex; align-items: center; gap: 8px; }
+  .today-stat-icon { font-size: 18px; }
+  .today-stat-text { }
+  .today-stat-num { font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 800; color: var(--ink); line-height: 1; }
+  .today-stat-label { font-size: 11px; color: rgba(0,0,0,0.55); font-weight: 500; }
+
+  .quick-actions { padding: 20px 24px 0; }
+  .section-label {
+    font-family: 'Syne', sans-serif; font-size: 11px; font-weight: 700;
+    letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 12px;
+  }
+  .qa-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .qa-btn {
+    background: var(--ink); border-radius: 18px; padding: 18px 16px;
+    display: flex; flex-direction: column; gap: 10px; cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s; position: relative; overflow: hidden;
+    border: none; text-align: left;
+  }
+  .qa-btn:active { transform: scale(0.97); }
+  .qa-btn.lime { background: var(--lime); }
+  .qa-btn.orange { background: var(--orange); }
+  .qa-btn.blue { background: var(--blue); }
+  .qa-btn-icon { font-size: 24px; }
+  .qa-btn-label {
+    font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700;
+    color: white; line-height: 1.2;
+  }
+  .qa-btn.lime .qa-btn-label { color: var(--ink); }
+  .qa-arrow { position: absolute; top: 14px; right: 14px; color: rgba(255,255,255,0.3); font-size: 14px; }
+  .qa-btn.lime .qa-arrow { color: rgba(0,0,0,0.25); }
+
+  .live-feed { padding: 20px 24px 12px; }
+  .feed-card {
+    background: white; border-radius: 16px; padding: 14px 16px;
+    margin-bottom: 10px; display: flex; align-items: flex-start; gap: 12px;
+    cursor: pointer; transition: transform 0.15s;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    border: 1px solid var(--border);
+  }
+  .feed-card:active { transform: scale(0.98); }
+  .feed-icon-wrap {
+    width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 18px;
+  }
+  .feed-icon-wrap.job { background: #fff4e6; }
+  .feed-icon-wrap.service { background: #e8f4ff; }
+  .feed-icon-wrap.sell { background: #f0ffe8; }
+  .feed-icon-wrap.property { background: #fff0f5; }
+  .feed-content { flex: 1; }
+  .feed-title { font-weight: 600; font-size: 14px; color: var(--ink); margin-bottom: 2px; }
+  .feed-meta { font-size: 12px; color: var(--muted); display: flex; gap: 8px; align-items: center; }
+  .feed-dot { width: 3px; height: 3px; border-radius: 50%; background: var(--border); }
+  .feed-price {
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 14px; color: var(--green);
+    white-space: nowrap;
+  }
+  .urgent-badge {
+    background: var(--red); color: white; font-size: 9px; font-weight: 700;
+    padding: 2px 6px; border-radius: 6px; text-transform: uppercase; letter-spacing: 0.5px;
+  }
+
+  /* ========== EARN SCREEN ========== */
+  .earn-header {
+    background: var(--ink); padding: 24px 24px 20px;
+  }
+  .screen-title-row { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .back-btn {
+    width: 36px; height: 36px; border-radius: 12px; background: rgba(255,255,255,0.08);
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    font-size: 16px; color: white; border: none;
+  }
+  .screen-title { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; color: white; }
+  .screen-subtitle { font-size: 13px; color: #6a6460; }
+
+  .search-bar {
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 14px; padding: 12px 16px; color: #6a6460; font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .cats-scroll { padding: 16px 24px 0; overflow-x: auto; white-space: nowrap; scrollbar-width: none; display: flex; gap: 8px; }
+  .cats-scroll::-webkit-scrollbar { display: none; }
+  .cat-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 14px; border-radius: 30px; font-size: 13px; font-weight: 500;
+    cursor: pointer; transition: all 0.2s; flex-shrink: 0;
+    background: white; color: var(--muted); border: 1px solid var(--border);
+  }
+  .cat-chip.active { background: var(--ink); color: var(--lime); border-color: var(--ink); }
+
+  .jobs-list { padding: 16px 24px; display: flex; flex-direction: column; gap: 12px; }
+  .job-card {
+    background: white; border-radius: 20px; overflow: hidden;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06); border: 1px solid var(--border);
+    cursor: pointer; transition: transform 0.15s;
+  }
+  .job-card:active { transform: scale(0.98); }
+  .job-card-body { padding: 16px; }
+  .job-card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+  .job-card-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 15px; color: var(--ink); flex: 1; padding-right: 8px; }
+  .job-price { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 16px; color: var(--ink); white-space: nowrap; }
+  .job-price sub { font-size: 11px; font-weight: 500; color: var(--muted); }
+  .job-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .job-tag {
+    font-size: 11px; font-weight: 500; padding: 3px 9px; border-radius: 20px;
+    background: var(--surface); color: var(--muted);
+  }
+  .job-tag.urgent { background: #fff0ee; color: var(--orange); }
+  .job-footer { display: flex; justify-content: space-between; align-items: center; }
+  .job-footer-left { display: flex; align-items: center; gap: 6px; }
+  .stars { color: #f59e0b; font-size: 11px; }
+  .job-poster { font-size: 12px; color: var(--muted); }
+  .job-cta {
+    display: flex; gap: 8px;
+  }
+  .btn-call {
+    background: var(--green); color: white; border: none; border-radius: 10px;
+    padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
+    display: flex; align-items: center; gap: 5px; font-family: 'DM Sans', sans-serif;
+    transition: opacity 0.2s;
+  }
+  .btn-call:active { opacity: 0.8; }
+  .btn-chat {
+    background: var(--surface); color: var(--ink); border: 1px solid var(--border);
+    border-radius: 10px; padding: 8px 12px; font-size: 13px; font-weight: 600; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; transition: all 0.2s;
+  }
+  .job-card-accent { height: 3px; }
+  .job-card-accent.green { background: var(--green); }
+  .job-card-accent.orange { background: var(--orange); }
+  .job-card-accent.blue { background: var(--blue); }
+
+  /* ========== BUY & SELL SCREEN ========== */
+  .market-header { background: var(--ink); padding: 24px 24px 20px; }
+
+  .sell-cta-banner {
+    margin: 16px 24px 0;
+    background: var(--orange); border-radius: 20px; padding: 18px 20px;
+    display: flex; align-items: center; gap: 14px; cursor: pointer;
+    position: relative; overflow: hidden;
+  }
+  .sell-cta-banner::after {
+    content: '₂'; position: absolute; right: -10px; bottom: -15px;
+    font-size: 80px; color: rgba(255,255,255,0.1); font-family: 'Syne', sans-serif; font-weight: 800;
+  }
+  .sell-cta-icon { font-size: 30px; }
+  .sell-cta-text { }
+  .sell-cta-title { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 16px; color: white; }
+  .sell-cta-sub { font-size: 12px; color: rgba(255,255,255,0.7); }
+
+  .market-grid { padding: 16px 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .market-item {
+    background: white; border-radius: 18px; overflow: hidden;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.06); border: 1px solid var(--border);
+    cursor: pointer; transition: transform 0.15s;
+  }
+  .market-item:active { transform: scale(0.97); }
+  .market-img {
+    width: 100%; aspect-ratio: 1; object-fit: cover;
+    background: var(--surface); display: flex; align-items: center; justify-content: center;
+    font-size: 40px;
+  }
+  .market-info { padding: 10px 12px; }
+  .market-item-title { font-weight: 600; font-size: 13px; color: var(--ink); margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .market-item-price { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 15px; color: var(--ink); }
+  .market-item-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .condition-badge {
+    display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 10px; font-weight: 600;
+    background: var(--surface); color: var(--muted);
+  }
+  .condition-badge.new { background: #e8fff2; color: var(--green); }
+
+  /* ========== PROPERTY SCREEN ========== */
+  .property-header { background: var(--ink); padding: 24px 24px 20px; }
+  .prop-list { padding: 16px 24px; display: flex; flex-direction: column; gap: 14px; }
+  .prop-card {
+    background: white; border-radius: 20px; overflow: hidden;
+    box-shadow: 0 2px 14px rgba(0,0,0,0.07); border: 1px solid var(--border);
+    cursor: pointer; transition: transform 0.15s;
+  }
+  .prop-card:active { transform: scale(0.98); }
+  .prop-img {
+    width: 100%; height: 140px; background: var(--surface);
+    display: flex; align-items: center; justify-content: center; font-size: 50px;
+    position: relative;
+  }
+  .prop-type-badge {
+    position: absolute; top: 10px; left: 10px;
+    background: var(--ink); color: var(--lime);
+    font-family: 'Syne', sans-serif; font-size: 11px; font-weight: 700;
+    padding: 4px 10px; border-radius: 20px; letter-spacing: 0.5px;
+  }
+  .prop-body { padding: 14px 16px; }
+  .prop-price-row { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 4px; }
+  .prop-price { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 18px; color: var(--ink); }
+  .prop-price sub { font-size: 12px; font-weight: 500; color: var(--muted); }
+  .prop-name { font-weight: 600; font-size: 14px; color: var(--ink); margin-bottom: 4px; }
+  .prop-location { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 4px; margin-bottom: 12px; }
+  .prop-amenities { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .amenity { font-size: 11px; color: var(--muted); background: var(--surface); padding: 3px 9px; border-radius: 8px; }
+  .prop-actions { display: flex; gap: 8px; }
+  .btn-call-full {
+    flex: 1; background: var(--ink); color: var(--lime); border: none; border-radius: 12px;
+    padding: 12px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: 'Syne', sans-serif;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    transition: opacity 0.2s;
+  }
+  .btn-call-full:active { opacity: 0.8; }
+  .btn-whatsapp {
+    background: #25d366; color: white; border: none; border-radius: 12px;
+    padding: 12px 14px; font-size: 14px; cursor: pointer;
+    transition: opacity 0.2s;
+  }
+
+  /* ========== PROFILE SCREEN ========== */
+  .profile-header {
+    background: var(--ink); padding: 24px 24px 32px; position: relative; overflow: hidden;
+  }
+  .profile-header::before {
+    content: ''; position: absolute; right: -40px; top: -40px;
+    width: 160px; height: 160px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(200,245,66,0.15), transparent 70%);
+  }
+  .profile-avatar-row { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
+  .big-avatar {
+    width: 64px; height: 64px; border-radius: 50%;
+    background: var(--lime); display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif; font-weight: 800; font-size: 24px; color: var(--ink);
+    border: 3px solid rgba(255,255,255,0.1);
+  }
+  .profile-name { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 20px; color: white; margin-bottom: 2px; }
+  .profile-phone { font-size: 13px; color: #6a6460; }
+  .profile-location-chip { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #8a8480; margin-top: 4px; }
+  .verified-badge { display: inline-flex; align-items: center; gap: 4px; background: rgba(0,196,106,0.15); color: var(--green); font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 8px; }
+
+  .sub-card {
+    margin: -16px 24px 0; position: relative; z-index: 2;
+    background: var(--lime); border-radius: 20px; padding: 16px 18px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .sub-card-left { }
+  .sub-label { font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: rgba(0,0,0,0.4); margin-bottom: 2px; }
+  .sub-status { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 16px; color: var(--ink); }
+  .sub-expiry { font-size: 12px; color: rgba(0,0,0,0.5); margin-top: 2px; }
+  .sub-icon { font-size: 30px; }
+
+  .stats-grid { margin: 16px 24px 0; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .stat-box {
+    background: white; border-radius: 16px; padding: 14px 12px; text-align: center;
+    border: 1px solid var(--border);
+  }
+  .stat-num { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 22px; color: var(--ink); }
+  .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .menu-section { padding: 20px 24px 0; }
+  .menu-item {
+    display: flex; align-items: center; gap: 12px; padding: 14px 16px;
+    background: white; border-radius: 14px; margin-bottom: 8px; cursor: pointer;
+    border: 1px solid var(--border); transition: all 0.15s;
+  }
+  .menu-item:active { background: var(--surface); }
+  .menu-icon { width: 36px; height: 36px; border-radius: 10px; background: var(--surface); display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+  .menu-text { flex: 1; }
+  .menu-title { font-weight: 600; font-size: 14px; color: var(--ink); }
+  .menu-sub { font-size: 12px; color: var(--muted); }
+  .menu-arrow { color: var(--border); font-size: 14px; }
+
+  /* ========== ANIMATIONS ========== */
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .screen.active > * {
+    animation: slideUp 0.3s ease forwards;
+  }
+
+  .pulse-dot {
+    width: 8px; height: 8px; border-radius: 50%; background: var(--green);
+    display: inline-block;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  /* responsive desktop note */
+  @media (max-width: 450px) {
+    body { padding: 0; align-items: flex-start; background: var(--cream); }
+    .phone-shell { width: 100%; height: 100vh; border-radius: 0; }
+  }
+
+  .spacer { height: 20px; flex-shrink: 0; }
+</style>
+</head>
+<body>
+
+<div class="phone-shell">
+  <!-- STATUS BAR -->
+  <div class="status-bar">
+    <span class="status-time">9:41</span>
+    <div class="status-icons">
+      <span>●●●</span>
+      <span>WiFi</span>
+      <span>🔋</span>
+    </div>
+  </div>
+
+  <!-- SCREENS -->
+  <div class="screens">
+
+    <!-- HOME -->
+    <div class="screen active" id="screen-home">
+      <div class="home-header">
+        <div class="header-top">
+          <div class="greeting">
+            <div class="greeting-sub">Good morning 👋</div>
+            <div class="greeting-main">Hey, <span>Kevin</span></div>
+          </div>
+          <div class="header-avatar">K</div>
+        </div>
+        <div class="location-chip">
+          📍 Kilimani, Nairobi &nbsp;·&nbsp; 3 km ▾
+        </div>
+      </div>
+
+      <div class="today-strip">
+        <div class="today-strip-title">Today Near You</div>
+        <div class="today-stat">
+          <div class="today-stat-icon">💰</div>
+          <div class="today-stat-text">
+            <div class="today-stat-num">7</div>
+            <div class="today-stat-label">Jobs Posted</div>
+          </div>
+        </div>
+        <div class="today-stat">
+          <div class="today-stat-icon">🛠</div>
+          <div class="today-stat-text">
+            <div class="today-stat-num">5</div>
+            <div class="today-stat-label">Service Requests</div>
+          </div>
+        </div>
+        <div class="today-stat">
+          <div class="today-stat-icon">🛒</div>
+          <div class="today-stat-text">
+            <div class="today-stat-num">12</div>
+            <div class="today-stat-label">Items for Sale</div>
+          </div>
+        </div>
+        <div class="today-stat">
+          <div class="today-stat-icon">🏠</div>
+          <div class="today-stat-text">
+            <div class="today-stat-num">3</div>
+            <div class="today-stat-label">New Properties</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="quick-actions">
+        <div class="section-label">Quick Actions</div>
+        <div class="qa-grid">
+          <button class="qa-btn lime" onclick="showScreen('earn')">
+            <div class="qa-btn-icon">💰</div>
+            <div class="qa-btn-label">Earn Now</div>
+            <div class="qa-arrow" style="color:rgba(0,0,0,0.2)">↗</div>
+          </button>
+          <button class="qa-btn orange" onclick="showScreen('profile')">
+            <div class="qa-btn-icon">🛠</div>
+            <div class="qa-btn-label">Request Service</div>
+            <div class="qa-arrow">↗</div>
+          </button>
+          <button class="qa-btn" onclick="showScreen('market')">
+            <div class="qa-btn-icon">🛒</div>
+            <div class="qa-btn-label">Buy & Sell</div>
+            <div class="qa-arrow">↗</div>
+          </button>
+          <button class="qa-btn blue" onclick="showScreen('property')">
+            <div class="qa-btn-icon">🏠</div>
+            <div class="qa-btn-label">Find Property</div>
+            <div class="qa-arrow">↗</div>
+          </button>
+        </div>
+      </div>
+
+      <div class="live-feed">
+        <div class="section-label"><span class="pulse-dot"></span> &nbsp;Live Feed</div>
+
+        <div class="feed-card">
+          <div class="feed-icon-wrap job">💰</div>
+          <div class="feed-content">
+            <div class="feed-title">Plumber needed – burst pipe <span class="urgent-badge">URGENT</span></div>
+            <div class="feed-meta">0.8 km <div class="feed-dot"></div> 4 mins ago <div class="feed-dot"></div> Kilimani</div>
+          </div>
+          <div class="feed-price">KSh 2K</div>
+        </div>
+
+        <div class="feed-card">
+          <div class="feed-icon-wrap sell">🛒</div>
+          <div class="feed-content">
+            <div class="feed-title">Samsung Galaxy S23 – 8/10 condition</div>
+            <div class="feed-meta">1.2 km <div class="feed-dot"></div> 20 mins ago</div>
+          </div>
+          <div class="feed-price">KSh 45K</div>
+        </div>
+
+        <div class="feed-card">
+          <div class="feed-icon-wrap service">🛠</div>
+          <div class="feed-content">
+            <div class="feed-title">House cleaning job – Kileleshwa</div>
+            <div class="feed-meta">2.1 km <div class="feed-dot"></div> 1 hr ago</div>
+          </div>
+          <div class="feed-price">KSh 800</div>
+        </div>
+
+        <div class="feed-card">
+          <div class="feed-icon-wrap property">🏠</div>
+          <div class="feed-content">
+            <div class="feed-title">Bedsitter – Kilimani, Water included</div>
+            <div class="feed-meta">0.5 km <div class="feed-dot"></div> 3 hrs ago</div>
+          </div>
+          <div class="feed-price">18K/mo</div>
+        </div>
+
+        <div class="feed-card">
+          <div class="feed-icon-wrap job">💰</div>
+          <div class="feed-content">
+            <div class="feed-title">Electrician – 2-bedroom rewiring</div>
+            <div class="feed-meta">1.8 km <div class="feed-dot"></div> 5 hrs ago</div>
+          </div>
+          <div class="feed-price">KSh 3.5K</div>
+        </div>
+      </div>
+      <div class="spacer"></div>
+    </div>
+
+    <!-- EARN / JOBS -->
+    <div class="screen" id="screen-earn">
+      <div class="earn-header">
+        <div class="screen-title-row">
+          <button class="back-btn" onclick="showScreen('home')">←</button>
+          <div>
+            <div class="screen-title">Earn Now 💰</div>
+            <div class="screen-subtitle">7 opportunities near you</div>
+          </div>
+        </div>
+        <div class="search-bar">🔍 &nbsp;Search jobs, skills, categories…</div>
+      </div>
+
+      <div class="cats-scroll">
+        <div class="cat-chip active">All</div>
+        <div class="cat-chip">🔧 Fundis</div>
+        <div class="cat-chip">🏠 Home</div>
+        <div class="cat-chip">🚗 Auto</div>
+        <div class="cat-chip">📚 Tutoring</div>
+        <div class="cat-chip">📦 Moving</div>
+        <div class="cat-chip">🎭 Events</div>
+        <div class="cat-chip">💻 Digital</div>
+      </div>
+
+      <div class="jobs-list">
+
+        <div class="job-card">
+          <div class="job-card-accent green"></div>
+          <div class="job-card-body">
+            <div class="job-card-top">
+              <div class="job-card-title">Plumber – Burst Pipe Emergency</div>
+              <div class="job-price">KSh 2,000<br><sub>Fixed</sub></div>
+            </div>
+            <div class="job-tags">
+              <span class="job-tag urgent">🔴 URGENT</span>
+              <span class="job-tag">📍 0.8 km</span>
+              <span class="job-tag">⏰ Today</span>
+            </div>
+            <div class="job-footer">
+              <div class="job-footer-left">
+                <span class="stars">★★★★★</span>
+                <span class="job-poster">Jane M.</span>
+              </div>
+              <div class="job-cta">
+                <button class="btn-chat">💬</button>
+                <button class="btn-call">📞 Call</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="job-card">
+          <div class="job-card-accent orange"></div>
+          <div class="job-card-body">
+            <div class="job-card-top">
+              <div class="job-card-title">House Cleaning – 3-Bedroom Apartment</div>
+              <div class="job-price">KSh 800<br><sub>/day</sub></div>
+            </div>
+            <div class="job-tags">
+              <span class="job-tag">📍 2.1 km</span>
+              <span class="job-tag">📅 Tomorrow</span>
+              <span class="job-tag">🕐 Morning</span>
+            </div>
+            <div class="job-footer">
+              <div class="job-footer-left">
+                <span class="stars">★★★★☆</span>
+                <span class="job-poster">Peter K.</span>
+              </div>
+              <div class="job-cta">
+                <button class="btn-chat">💬</button>
+                <button class="btn-call">📞 Call</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="job-card">
+          <div class="job-card-accent blue"></div>
+          <div class="job-card-body">
+            <div class="job-card-top">
+              <div class="job-card-title">Math Tutor – KCSE Candidate, Weekends</div>
+              <div class="job-price">Neg.<br><sub>discuss</sub></div>
+            </div>
+            <div class="job-tags">
+              <span class="job-tag">📍 1.5 km</span>
+              <span class="job-tag">📅 Weekends</span>
+              <span class="job-tag">📚 Form 4</span>
+            </div>
+            <div class="job-footer">
+              <div class="job-footer-left">
+                <span class="stars">★★★★★</span>
+                <span class="job-poster">Grace W.</span>
+              </div>
+              <div class="job-cta">
+                <button class="btn-chat">💬</button>
+                <button class="btn-call">📞 Call</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="job-card">
+          <div class="job-card-accent green"></div>
+          <div class="job-card-body">
+            <div class="job-card-top">
+              <div class="job-card-title">Electrician – 2BR Rewiring + New Sockets</div>
+              <div class="job-price">KSh 3,500<br><sub>Fixed</sub></div>
+            </div>
+            <div class="job-tags">
+              <span class="job-tag">📍 1.8 km</span>
+              <span class="job-tag">📅 This week</span>
+            </div>
+            <div class="job-footer">
+              <div class="job-footer-left">
+                <span class="stars">★★★★☆</span>
+                <span class="job-poster">Hassan A.</span>
+              </div>
+              <div class="job-cta">
+                <button class="btn-chat">💬</button>
+                <button class="btn-call">📞 Call</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+      <div class="spacer"></div>
+    </div>
+
+    <!-- BUY & SELL -->
+    <div class="screen" id="screen-market">
+      <div class="market-header">
+        <div class="screen-title-row">
+          <button class="back-btn" onclick="showScreen('home')">←</button>
+          <div>
+            <div class="screen-title">Buy & Sell 🛒</div>
+            <div class="screen-subtitle">12 items within 3 km</div>
+          </div>
+        </div>
+        <div class="search-bar">🔍 &nbsp;Search items near you…</div>
+      </div>
+
+      <div class="sell-cta-banner" onclick="">
+        <div class="sell-cta-icon">📸</div>
+        <div class="sell-cta-text">
+          <div class="sell-cta-title">Sell Something</div>
+          <div class="sell-cta-sub">Post in under 60 seconds · No commissions</div>
+        </div>
+        <div style="color:white;font-size:20px;margin-left:auto">→</div>
+      </div>
+
+      <div class="cats-scroll" style="margin-top:16px">
+        <div class="cat-chip active">All</div>
+        <div class="cat-chip">📱 Phones</div>
+        <div class="cat-chip">🛋 Furniture</div>
+        <div class="cat-chip">👗 Fashion</div>
+        <div class="cat-chip">🚗 Vehicles</div>
+        <div class="cat-chip">🍎 Produce</div>
+        <div class="cat-chip">🔨 Tools</div>
+      </div>
+
+      <div class="market-grid">
+
+        <div class="market-item">
+          <div class="market-img">📱</div>
+          <div class="market-info">
+            <div class="market-item-title">Samsung S23</div>
+            <div class="market-item-price">KSh 45,000</div>
+            <div class="market-item-meta">1.2 km · <span class="condition-badge">Used</span></div>
+          </div>
+        </div>
+
+        <div class="market-item">
+          <div class="market-img">🛋</div>
+          <div class="market-info">
+            <div class="market-item-title">3-Seat Sofa</div>
+            <div class="market-item-price">KSh 12,000</div>
+            <div class="market-item-meta">0.9 km · <span class="condition-badge">Used</span></div>
+          </div>
+        </div>
+
+        <div class="market-item">
+          <div class="market-img">👟</div>
+          <div class="market-info">
+            <div class="market-item-title">Nike Air Max</div>
+            <div class="market-item-price">KSh 4,500</div>
+            <div class="market-item-meta">2.0 km · <span class="condition-badge new">New</span></div>
+          </div>
+        </div>
+
+        <div class="market-item">
+          <div class="market-img">❄️</div>
+          <div class="market-info">
+            <div class="market-item-title">Fridge 200L</div>
+            <div class="market-item-price">KSh 18,500</div>
+            <div class="market-item-meta">1.5 km · <span class="condition-badge">Used</span></div>
+          </div>
+        </div>
+
+        <div class="market-item">
+          <div class="market-img">💻</div>
+          <div class="market-info">
+            <div class="market-item-title">HP Laptop i5</div>
+            <div class="market-item-price">KSh 28,000</div>
+            <div class="market-item-meta">0.6 km · <span class="condition-badge">Used</span></div>
+          </div>
+        </div>
+
+        <div class="market-item">
+          <div class="market-img">🥦</div>
+          <div class="market-info">
+            <div class="market-item-title">Fresh Produce</div>
+            <div class="market-item-price">KSh 500</div>
+            <div class="market-item-meta">1.1 km · <span class="condition-badge new">Fresh</span></div>
+          </div>
+        </div>
+
+      </div>
+      <div class="spacer"></div>
+    </div>
+
+    <!-- PROPERTY -->
+    <div class="screen" id="screen-property">
+      <div class="property-header">
+        <div class="screen-title-row">
+          <button class="back-btn" onclick="showScreen('home')">←</button>
+          <div>
+            <div class="screen-title">Find Property 🏠</div>
+            <div class="screen-subtitle">3 new listings near you</div>
+          </div>
+        </div>
+        <div class="search-bar">🔍 &nbsp;Neighbourhood, type, price…</div>
+      </div>
+
+      <div class="cats-scroll" style="margin-top:16px">
+        <div class="cat-chip active">All</div>
+        <div class="cat-chip">🛏 Bedsitter</div>
+        <div class="cat-chip">🏢 1 BR</div>
+        <div class="cat-chip">🏢 2 BR</div>
+        <div class="cat-chip">🏡 House</div>
+        <div class="cat-chip">✈️ Airbnb</div>
+        <div class="cat-chip">🏪 Commercial</div>
+      </div>
+
+      <div class="prop-list">
+
+        <div class="prop-card">
+          <div class="prop-img">
+            🏢
+            <div class="prop-type-badge">BEDSITTER</div>
+          </div>
+          <div class="prop-body">
+            <div class="prop-price-row">
+              <div class="prop-price">KSh 18,000<sub>/mo</sub></div>
+              <div style="font-size:12px;color:var(--green);font-weight:600;">⚡ New</div>
+            </div>
+            <div class="prop-name">Modern Bedsitter – Kilimani</div>
+            <div class="prop-location">📍 0.5 km · Kilimani, Nairobi</div>
+            <div class="prop-amenities">
+              <span class="amenity">💧 Water incl.</span>
+              <span class="amenity">🔒 Secure</span>
+              <span class="amenity">🚿 Own toilet</span>
+            </div>
+            <div class="prop-actions">
+              <button class="btn-call-full">📞 Call Owner</button>
+              <button class="btn-whatsapp">💬</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="prop-card">
+          <div class="prop-img" style="background:#e8f0ff">
+            🏠
+            <div class="prop-type-badge">2 BEDROOM</div>
+          </div>
+          <div class="prop-body">
+            <div class="prop-price-row">
+              <div class="prop-price">KSh 35,000<sub>/mo</sub></div>
+            </div>
+            <div class="prop-name">Spacious 2BR – South B</div>
+            <div class="prop-location">📍 2.3 km · South B, Nairobi</div>
+            <div class="prop-amenities">
+              <span class="amenity">🅿️ Parking</span>
+              <span class="amenity">⚡ Electricity</span>
+              <span class="amenity">🌿 Garden</span>
+            </div>
+            <div class="prop-actions">
+              <button class="btn-call-full">📞 Call Owner</button>
+              <button class="btn-whatsapp">💬</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="prop-card">
+          <div class="prop-img" style="background:#fff8e8">
+            🏡
+            <div class="prop-type-badge">AIRBNB</div>
+          </div>
+          <div class="prop-body">
+            <div class="prop-price-row">
+              <div class="prop-price">KSh 3,500<sub>/night</sub></div>
+            </div>
+            <div class="prop-name">Cozy Studio – Kileleshwa</div>
+            <div class="prop-location">📍 1.7 km · Kileleshwa, Nairobi</div>
+            <div class="prop-amenities">
+              <span class="amenity">📶 WiFi</span>
+              <span class="amenity">📺 Netflix</span>
+              <span class="amenity">🍳 Kitchen</span>
+            </div>
+            <div class="prop-actions">
+              <button class="btn-call-full">📞 Call Host</button>
+              <button class="btn-whatsapp">💬</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+      <div class="spacer"></div>
+    </div>
+
+    <!-- PROFILE -->
+    <div class="screen" id="screen-profile">
+      <div class="profile-header">
+        <div class="profile-avatar-row">
+          <div class="big-avatar">K</div>
+          <div>
+            <div class="profile-name">Kevin Mwangi</div>
+            <div class="profile-phone">+254 712 345 678</div>
+            <div class="profile-location-chip">📍 Kilimani, Nairobi</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <div class="verified-badge">✓ Verified Phone</div>
+          <div style="background:rgba(200,245,66,0.15);color:var(--lime);font-size:11px;font-weight:600;padding:3px 8px;border-radius:8px;display:inline-flex;align-items:center;gap:4px;">★ 4.8 Rating</div>
+        </div>
+      </div>
+
+      <div class="sub-card">
+        <div class="sub-card-left">
+          <div class="sub-label">Subscription</div>
+          <div class="sub-status">✅ Active — KSh 300/yr</div>
+          <div class="sub-expiry">Expires: May 2027</div>
+        </div>
+        <div class="sub-icon">🔑</div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-num">12</div>
+          <div class="stat-lbl">Jobs Done</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">3</div>
+          <div class="stat-lbl">Items Sold</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">95%</div>
+          <div class="stat-lbl">Response</div>
+        </div>
+      </div>
+
+      <div class="menu-section">
+        <div class="section-label">Account</div>
+        <div class="menu-item">
+          <div class="menu-icon">✏️</div>
+          <div class="menu-text">
+            <div class="menu-title">Edit Profile</div>
+            <div class="menu-sub">Name, photo, location</div>
+          </div>
+          <div class="menu-arrow">›</div>
+        </div>
+        <div class="menu-item">
+          <div class="menu-icon">📋</div>
+          <div class="menu-text">
+            <div class="menu-title">My Activity</div>
+            <div class="menu-sub">Jobs, listings, history</div>
+          </div>
+          <div class="menu-arrow">›</div>
+        </div>
+        <div class="menu-item">
+          <div class="menu-icon">⭐</div>
+          <div class="menu-text">
+            <div class="menu-title">My Ratings</div>
+            <div class="menu-sub">4.8 stars · 8 reviews</div>
+          </div>
+          <div class="menu-arrow">›</div>
+        </div>
+        <div class="menu-item">
+          <div class="menu-icon">🔔</div>
+          <div class="menu-text">
+            <div class="menu-title">Notifications</div>
+            <div class="menu-sub">Jobs, messages, deals</div>
+          </div>
+          <div class="menu-arrow">›</div>
+        </div>
+        <div class="menu-item">
+          <div class="menu-icon">🛡</div>
+          <div class="menu-text">
+            <div class="menu-title">Safety & Trust</div>
+            <div class="menu-sub">Report, block, privacy</div>
+          </div>
+          <div class="menu-arrow">›</div>
+        </div>
+        <div class="menu-item" style="border-color:transparent;background:transparent">
+          <div class="menu-icon" style="background:#fff0ee">🚪</div>
+          <div class="menu-text">
+            <div class="menu-title" style="color:var(--red)">Log Out</div>
+          </div>
+        </div>
+      </div>
+      <div class="spacer"></div>
+    </div>
+
+  </div><!-- /screens -->
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav">
+    <div class="nav-item active" id="nav-home" onclick="showScreen('home')">
+      <div class="nav-icon">🏠</div>
+      <div class="nav-label">Home</div>
+    </div>
+    <div class="nav-item" id="nav-earn" onclick="showScreen('earn')">
+      <div class="nav-icon">💰</div>
+      <div class="nav-label">Earn</div>
+      <div class="nav-badge">7</div>
+    </div>
+    <div class="nav-item" id="nav-market" onclick="showScreen('market')">
+      <div class="nav-icon">🛒</div>
+      <div class="nav-label">Market</div>
+    </div>
+    <div class="nav-item" id="nav-property" onclick="showScreen('property')">
+      <div class="nav-icon">🏘</div>
+      <div class="nav-label">Property</div>
+    </div>
+    <div class="nav-item" id="nav-profile" onclick="showScreen('profile')">
+      <div class="nav-icon">👤</div>
+      <div class="nav-label">Profile</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const screens = ['home','earn','market','property','profile'];
+
+  function showScreen(name) {
+    screens.forEach(s => {
+      document.getElementById('screen-'+s).classList.remove('active');
+      const navEl = document.getElementById('nav-'+s);
+      if (navEl) navEl.classList.remove('active');
+    });
+    document.getElementById('screen-'+name).classList.add('active');
+    const activeNav = document.getElementById('nav-'+name);
+    if (activeNav) activeNav.classList.add('active');
+
+    // scroll to top
+    document.getElementById('screen-'+name).scrollTop = 0;
+  }
+</script>
+</body>
+</html>
